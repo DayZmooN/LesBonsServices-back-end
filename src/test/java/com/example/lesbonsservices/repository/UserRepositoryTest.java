@@ -17,6 +17,16 @@ class UserRepositoryTest {
 
         @Test
         void shouldFindExistingUserInDatabase_byEmail() {
+            // Arrange : le test crée son propre utilisateur, annulé à la fin
+            User user = new User();
+            user.setEmail("hamid.ach@gmail.com");
+            user.setPassword("x");
+            user.setPhone("0600000000");
+            user.setRole(com.example.lesbonsservices.model.enums.RoleEnum.CLIENT);
+            if (!userRepository.existsByEmail(user.getEmail())) {
+                userRepository.save(user);
+            }
+
             // Act
             User found = userRepository.findByEmail("hamid.ach@gmail.com");
 

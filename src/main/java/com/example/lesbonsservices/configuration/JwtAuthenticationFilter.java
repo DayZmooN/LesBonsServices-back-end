@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -57,7 +58,14 @@ public class JwtAuthenticationFilter  extends OncePerRequestFilter {
 
 
         // 6) Charger user depuis DB via UserDetailsService
-        UserDetails userDetails = userDetailsService.loadUserByUsername(userId);
+        UserDetails userDetails;
+        try {
+            userDetails = userDetailsService.loadUserByUsername(userId);
+        } catch (UsernameNotFoundException ex) {
+            // Token valide mais compte supprimé
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
 
 
         // 7) Créer Authentication + set SecurityContext

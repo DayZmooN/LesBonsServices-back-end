@@ -250,4 +250,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(apiError);
     }
 
+
+    /** Rôle insuffisant (@PreAuthorize) : 403 et non 500. */
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiError> handleAccessDenied(Exception ex, HttpServletRequest request) {
+        return simpleError(HttpStatus.FORBIDDEN, "Access denied", request);
+    }
+
+    /** JSON illisible ou paramètre d'un mauvais type. */
+    @ExceptionHandler({
+            org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity<ApiError> handleUnreadable(Exception ex, HttpServletRequest request) {
+        return simpleError(HttpStatus.BAD_REQUEST, "Malformed request", request);
+    }
+
+    private ResponseEntity<ApiError> simpleError(HttpStatus status, String message, HttpServletRequest request) {
+        ApiError apiError = new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message,
+                request.getRequestURI(), java.util.UUID.randomUUID().toString(), null);
+        logger.warn("[{}] {} on {}", apiError.requestId(), status, apiError.path());
+        return ResponseEntity.status(status).body(apiError);
+    }
 }
