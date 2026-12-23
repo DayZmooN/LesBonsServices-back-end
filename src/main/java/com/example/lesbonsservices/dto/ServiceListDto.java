@@ -11,7 +11,11 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ServiceListDto {
+    private Long id;
     private String name;
+    private String description;
+    private Long categoryId;
+    private String categoryName;
     private Integer durationMinutes;
     private BigDecimal price;
 }
